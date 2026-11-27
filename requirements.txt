@@ -1,0 +1,9 @@
+
+streamlit
+pypdf
+sentence-transformers
+chromadb
+langchain
+langchain-text-splitters
+langchain-google-genai
+torch
