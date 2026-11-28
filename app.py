@@ -1,6 +1,9 @@
 
 import os
+import hashlib
+from io import BytesIO
 from pathlib import Path
+
 import streamlit as st
 import chromadb
 
@@ -10,18 +13,24 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 
-# Page Configuration
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
+
 st.set_page_config(
     page_title="MediCare AI Health Assistant",
     page_icon="🏥",
     layout="wide"
 )
 
-# Custom CSS
+
+# ==========================================
+# 2. CUSTOM CSS DESIGN
+# ==========================================
+
 st.markdown("""
 <style>
 
-/* Main Background */
 .stApp {
     background: linear-gradient(
         120deg,
@@ -32,126 +41,158 @@ st.markdown("""
     color: white;
 }
 
-/* Main Container */
 .block-container {
-    padding-top: 2rem;
     max-width: 1200px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
 }
 
-/* Heading */
-h1 {
-    color: #ffffff !important;
-    font-size: 42px !important;
-    font-weight: 700 !important;
-}
-
-/* Paragraph */
-p {
-    color: #c5cbe0;
-}
-
-/* Chat Input */
-.stChatInput textarea {
-    background-color: #151b3b !important;
+h1, h2, h3 {
     color: white !important;
 }
 
-/* Success Message */
-.stAlert {
-    background-color: #142c39;
-    color: white;
-    border-radius: 12px;
+p, label {
+    color: #c5cbe0;
 }
 
-/* Buttons */
+.hero-title {
+    font-size: 43px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: white;
+}
+
+.hero-subtitle {
+    font-size: 17px;
+    color: #c5cbe0;
+    line-height: 1.7;
+}
+
+.brand {
+    font-size: 30px;
+    font-weight: bold;
+    color: #8c73ff;
+}
+
+.feature-card {
+    background: #151b3b;
+    border: 1px solid #303967;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 120px;
+    margin-bottom: 12px;
+}
+
+.feature-card h4 {
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    color: #b7c1df;
+    font-size: 14px;
+}
+
 .stButton button {
     background: linear-gradient(
         90deg,
-        #7148ff,
+        #794bff,
         #258bff
     );
     color: white;
     border: none;
     border-radius: 10px;
+    padding: 10px 20px;
 }
 
-/* Chat Message */
+.stChatInput textarea {
+    background: #151b3b !important;
+    color: white !important;
+}
+
 [data-testid="stChatMessage"] {
-    background-color: #141a38;
-    border-radius: 12px;
+    background: #151b3b;
+    border: 1px solid #303967;
+    border-radius: 14px;
     padding: 15px;
+}
+
+[data-testid="stFileUploader"] {
+    background: #151b3b;
+    border: 1px dashed #6c68ff;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+hr {
+    border-color: #303967;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# Application Header
+
+# ==========================================
+# 3. HEADER AND HERO SECTION
+# ==========================================
+
 st.markdown("""
-<div style="padding:20px 0px 30px 0px;">
-
-    <h1>✚ MediCare</h1>
-
-    <h2 style="color:white; font-size:35px;">
-        Your Personal AI Health Assistant
-    </h2>
-
-    <p style="font-size:17px;">
-        Get reliable hospital information,
-        understand your health reports and
-        receive AI-powered assistance.
-    </p>
-
+<div class="brand">
+    ✚ MediCare
+    <span style="font-size:12px;color:#c5cbe0;">
+        Smart Health. Anytime. Anywhere.
+    </span>
 </div>
 """, unsafe_allow_html=True)
 
+st.write("")
 
-BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"
-
-
-# Main Layout
-left_col, right_col = st.columns([1.2, 1])
+left_col, right_col = st.columns(
+    [1.15, 0.85],
+    gap="large"
+)
 
 with left_col:
 
     st.markdown("""
-    <h2 style="color:white;">
-        Your Health, Our Priority
-    </h2>
+    <div class="hero-title">
+        Your Personal<br>
+        AI Health Assistant
+    </div>
 
-    <p style="font-size:17px;">
-        Your personal AI healthcare assistant.
-        Upload your medical reports and ask
-        questions about hospital services.
-    </p>
+    <div class="hero-subtitle">
+        Get reliable hospital information,
+        understand your health reports and
+        receive AI-powered assistance instantly.
+    </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("### 🩺 AI Doctor Consultation")
-    st.write("Get AI-powered hospital information.")
+    st.write("")
 
-    st.markdown("### 📄 Upload Medical Reports")
+    st.markdown("""
+    <div class="feature-card">
+        <h4>🩺 AI Doctor Consultation</h4>
+        <p>Ask healthcare-related questions and get
+        AI-powered information.</p>
+    </div>
 
-    uploaded_report = st.file_uploader(
-        "Upload your medical PDF",
-        type=["pdf"],
-        key="medical_report"
-    )
+    <div class="feature-card">
+        <h4>📄 Upload Medical Reports</h4>
+        <p>Upload PDF reports and ask questions
+        about their contents.</p>
+    </div>
 
-    if uploaded_report is not None:
+    <div class="feature-card">
+        <h4>🌐 Multi-Language Support</h4>
+        <p>Ask questions in your preferred language.</p>
+    </div>
 
-        st.success(
-            f"Uploaded: {uploaded_report.name}"
-        )
+    <div class="feature-card">
+        <h4>🔒 Private & Secure</h4>
+        <p>Your health information matters.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-        st.info(
-            "Report uploaded successfully!"
-        )
-
-    st.markdown("### 🌐 Multi-Language Support")
-    st.write("Ask questions in your preferred language.")
-
-    st.markdown("### 🔒 Private & Secure")
-    st.write("Your healthcare information matters.")
 
 with right_col:
 
@@ -160,13 +201,52 @@ with right_col:
         use_container_width=True
     )
 
+    st.markdown("""
+    <div style="
+        background:#151b3b;
+        padding:15px;
+        border-radius:12px;
+        text-align:center;
+        border:1px solid #303967;
+    ">
+        <h4 style="color:white;">
+            Your Health, Our Priority
+        </h4>
+        <p>AI-powered healthcare assistance</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-# Load documents, embeddings and vector database
+
+st.divider()
+
+
+# ==========================================
+# 4. PDF UPLOAD SECTION
+# ==========================================
+
+st.markdown("## 📄 Upload Your Medical Report")
+
+uploaded_report = st.file_uploader(
+    "Choose your medical PDF file",
+    type=["pdf"],
+    key="medical_report"
+)
+
+
+# ==========================================
+# 5. RAG CONFIGURATION
+# ==========================================
+
+BASE_DIR = Path(__file__).parent
+DATA_DIR = BASE_DIR / "data"
+
+
 @st.cache_resource
 def load_rag():
 
-    # Read PDF documents
     documents = []
+
+    # Read existing hospital PDFs
 
     for file in DATA_DIR.glob("*.pdf"):
 
@@ -185,9 +265,12 @@ def load_rag():
                 })
 
     if not documents:
-        raise ValueError("No readable PDF documents found.")
+        raise ValueError(
+            "No readable PDF documents found in data folder."
+        )
 
-    # Split documents into chunks
+    # Text splitting
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=500,
         chunk_overlap=100
@@ -197,7 +280,9 @@ def load_rag():
 
     for doc in documents:
 
-        split_texts = splitter.split_text(doc["content"])
+        split_texts = splitter.split_text(
+            doc["content"]
+        )
 
         for text in split_texts:
 
@@ -207,12 +292,14 @@ def load_rag():
                 "content": text
             })
 
-    # Load embedding model
+    # Embedding model
+
     embedding_model = SentenceTransformer(
         "all-MiniLM-L6-v2"
     )
 
-    # Create ChromaDB
+    # ChromaDB
+
     client = chromadb.PersistentClient(
         path=str(BASE_DIR / ".chroma_db")
     )
@@ -221,10 +308,14 @@ def load_rag():
         name="healthcare_documents"
     )
 
-    # Store embeddings if collection is empty
+    # Store original documents
+
     if collection.count() == 0:
 
-        texts = [chunk["content"] for chunk in chunks]
+        texts = [
+            chunk["content"]
+            for chunk in chunks
+        ]
 
         embeddings = embedding_model.encode(
             texts,
@@ -232,7 +323,10 @@ def load_rag():
         )
 
         collection.add(
-            ids=[f"doc_{i}" for i in range(len(chunks))],
+            ids=[
+                f"doc_{i}"
+                for i in range(len(chunks))
+            ],
             documents=texts,
             embeddings=embeddings.tolist(),
             metadatas=[
@@ -247,10 +341,19 @@ def load_rag():
     return embedding_model, collection
 
 
-# Load Gemini
+# ==========================================
+# 6. GEMINI API CONFIGURATION
+# ==========================================
+
 if "GOOGLE_API_KEY" not in st.secrets:
-    st.error("Please configure GOOGLE_API_KEY in Streamlit Secrets.")
+
+    st.error(
+        "Please configure GOOGLE_API_KEY "
+        "in Streamlit Secrets."
+    )
+
     st.stop()
+
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
@@ -258,30 +361,192 @@ llm = ChatGoogleGenerativeAI(
     temperature=0.2
 )
 
-# Initialize RAG
+
+# ==========================================
+# 7. INITIALIZE RAG
+# ==========================================
+
 try:
+
     embedding_model, collection = load_rag()
-    st.success("Hospital documents loaded successfully!")
+
+    st.success(
+        "Hospital documents loaded successfully!"
+    )
 
 except Exception as e:
-    st.error(f"Document loading error: {e}")
+
+    st.error(
+        f"Document loading error: {e}"
+    )
+
     st.stop()
 
 
+# ==========================================
+# 8. PROCESS UPLOADED PDF
+# ==========================================
+
+if uploaded_report is not None:
+
+    file_bytes = uploaded_report.getvalue()
+
+    file_hash = hashlib.sha256(
+        file_bytes
+    ).hexdigest()
+
+    try:
+
+        reader = PdfReader(
+            BytesIO(file_bytes)
+        )
+
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=500,
+            chunk_overlap=100
+        )
+
+        uploaded_chunks = []
+
+        for page_number, page in enumerate(reader.pages):
+
+            text = page.extract_text()
+
+            if text and text.strip():
+
+                split_texts = splitter.split_text(text)
+
+                for chunk in split_texts:
+
+                    uploaded_chunks.append({
+                        "content": chunk,
+                        "source": uploaded_report.name,
+                        "page": page_number + 1
+                    })
+
+        if not uploaded_chunks:
+
+            st.error(
+                "No readable text found in uploaded PDF."
+            )
+
+        else:
+
+            texts = [
+                chunk["content"]
+                for chunk in uploaded_chunks
+            ]
+
+            ids = [
+                f"upload_{file_hash}_{i}"
+                for i in range(len(texts))
+            ]
+
+            # Check whether chunks already exist
+
+            existing = collection.get(
+                ids=ids
+            )
+
+            existing_ids = set(
+                existing["ids"]
+            )
+
+            new_indices = [
+                i for i, doc_id in enumerate(ids)
+                if doc_id not in existing_ids
+            ]
+
+            if new_indices:
+
+                new_texts = [
+                    texts[i] for i in new_indices
+                ]
+
+                new_embeddings = embedding_model.encode(
+                    new_texts,
+                    show_progress_bar=False
+                )
+
+                collection.add(
+                    ids=[
+                        ids[i] for i in new_indices
+                    ],
+                    documents=new_texts,
+                    embeddings=new_embeddings.tolist(),
+                    metadatas=[
+                        {
+                            "source": uploaded_chunks[i]["source"],
+                            "page": uploaded_chunks[i]["page"]
+                        }
+                        for i in new_indices
+                    ]
+                )
+
+                st.success(
+                    "Medical report added to RAG successfully!"
+                )
+
+                st.info(
+                    f"New chunks added: {len(new_indices)}"
+                )
+
+            else:
+
+                st.success(
+                    "This medical report is already indexed!"
+                )
+
+    except Exception as e:
+
+        st.error(
+            f"PDF processing error: {e}"
+        )
+
+
+st.divider()
+
+
+# ==========================================
+# 9. CHATBOT SECTION
+# ==========================================
+
+st.markdown("## 💬 AI Health Assistant")
+
+st.caption(
+    "Ask questions about hospital services "
+    "and your uploaded medical documents."
+)
+
+
 # Chat history
+
 if "messages" not in st.session_state:
+
     st.session_state.messages = []
 
 
 # Display previous messages
+
 for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+
+        st.markdown(
+            message["content"]
+        )
 
 
 # User input
-user_query = st.chat_input("Ask your hospital-related question...")
+
+user_query = st.chat_input(
+    "Ask your healthcare-related question..."
+)
+
+
+# ==========================================
+# 10. GEMINI RAG RESPONSE
+# ==========================================
 
 if user_query:
 
@@ -291,67 +556,129 @@ if user_query:
     })
 
     with st.chat_message("user"):
+
         st.markdown(user_query)
 
     with st.chat_message("assistant"):
 
-        with st.spinner("Searching hospital documents..."):
+        with st.spinner(
+            "Searching documents and generating answer..."
+        ):
 
-            query_embedding = embedding_model.encode(
-                [user_query]
-            ).tolist()
+            try:
 
-            results = collection.query(
-                query_embeddings=query_embedding,
-                n_results=min(3, collection.count())
-            )
+                query_embedding = embedding_model.encode(
+                    [user_query]
+                ).tolist()
 
-            retrieved_docs = results["documents"][0]
-            metadata = results["metadatas"][0]
+                results = collection.query(
+                    query_embeddings=query_embedding,
+                    n_results=min(
+                        3,
+                        collection.count()
+                    )
+                )
 
-            context = "\n\n".join(retrieved_docs)
+                retrieved_docs = results["documents"][0]
 
-            prompt = f"""
-You are a Healthcare Information Assistant.
+                metadata = results["metadatas"][0]
 
-Answer using ONLY the hospital information below.
+                context = "\n\n".join(
+                    retrieved_docs
+                )
+
+                prompt = f"""
+You are MediCare, a Healthcare Information Assistant.
+
+Answer the user's question using ONLY the
+hospital documents and uploaded medical reports
+provided below.
 
 Rules:
+
 1. Do not invent information.
 2. Do not provide medical diagnosis.
 3. Do not prescribe medicines or treatments.
-4. If information is unavailable, say so clearly.
-5. For emergencies, advise contacting emergency services.
+4. Do not make unsupported medical claims.
+5. If the answer is unavailable in the documents,
+   clearly say that the information is not available.
+6. For emergencies, advise contacting emergency services.
+7. Explain answers in a clear and simple way.
+8. If the user asks in Tamil, answer in Tamil.
+9. If the user asks in English, answer in English.
 
-Hospital Information:
+Hospital and Medical Document Information:
+
 {context}
 
 User Question:
+
 {user_query}
 
 Answer:
 """
 
-            response = llm.invoke(prompt)
+                response = llm.invoke(prompt)
 
-            answer = response.content
+                answer = response.content
 
-            sources = set(
-                f'{item["source"]}, Page {item["page"]}'
-                for item in metadata
-            )
+                if not isinstance(answer, str):
+                    answer = str(answer)
 
-            source_text = "\n".join(
-                f"- {source}" for source in sorted(sources)
-            )
+                sources = set(
+                    f'{item["source"]}, Page {item["page"]}'
+                    for item in metadata
+                )
 
-            final_answer = (
-                f"{answer}\n\n**Sources:**\n{source_text}"
-            )
+                source_text = "\n".join(
+                    f"- {source}"
+                    for source in sorted(sources)
+                )
 
-            st.markdown(final_answer)
+                final_answer = (
+                    f"{answer}\n\n"
+                    f"**📚 Sources:**\n{source_text}"
+                )
 
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": final_answer
-    })
+                st.markdown(final_answer)
+
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": final_answer
+                })
+
+            except Exception as e:
+
+                st.error(
+                    f"Chatbot error: {e}"
+                )
+
+
+# ==========================================
+# 11. FOOTER
+# ==========================================
+
+st.divider()
+
+st.markdown("""
+<div style="
+    text-align:center;
+    padding:20px;
+    color:#aab5d5;
+">
+
+    <h4 style="color:#8c73ff;">
+        ✚ MediCare AI Health Assistant
+    </h4>
+
+    <p>
+        Smart Health. Anytime. Anywhere.
+    </p>
+
+    <p style="font-size:12px;">
+        This AI assistant provides information only.
+        It does not replace professional medical advice.
+    </p>
+
+</div>
+""", unsafe_allow_html=True)
