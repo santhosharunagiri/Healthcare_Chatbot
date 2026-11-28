@@ -108,6 +108,59 @@ st.markdown("""
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 
+
+# Main Layout
+left_col, right_col = st.columns([1.2, 1])
+
+with left_col:
+
+    st.markdown("""
+    <h2 style="color:white;">
+        Your Health, Our Priority
+    </h2>
+
+    <p style="font-size:17px;">
+        Your personal AI healthcare assistant.
+        Upload your medical reports and ask
+        questions about hospital services.
+    </p>
+    """, unsafe_allow_html=True)
+
+    st.markdown("### 🩺 AI Doctor Consultation")
+    st.write("Get AI-powered hospital information.")
+
+    st.markdown("### 📄 Upload Medical Reports")
+
+    uploaded_report = st.file_uploader(
+        "Upload your medical PDF",
+        type=["pdf"],
+        key="medical_report"
+    )
+
+    if uploaded_report is not None:
+
+        st.success(
+            f"Uploaded: {uploaded_report.name}"
+        )
+
+        st.info(
+            "Report uploaded successfully!"
+        )
+
+    st.markdown("### 🌐 Multi-Language Support")
+    st.write("Ask questions in your preferred language.")
+
+    st.markdown("### 🔒 Private & Secure")
+    st.write("Your healthcare information matters.")
+
+with right_col:
+
+    st.image(
+        "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=700",
+        use_container_width=True
+    )
+
+
 # Load documents, embeddings and vector database
 @st.cache_resource
 def load_rag():
