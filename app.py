@@ -9,14 +9,101 @@ from sentence_transformers import SentenceTransformer
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-# Page configuration
+
+# Page Configuration
 st.set_page_config(
-    page_title="DemoCare Healthcare Assistant",
-    page_icon="🏥"
+    page_title="MediCare AI Health Assistant",
+    page_icon="🏥",
+    layout="wide"
 )
 
-st.title("🏥 DemoCare Healthcare Assistant")
-st.write("Ask questions about hospital services and information.")
+# Custom CSS
+st.markdown("""
+<style>
+
+/* Main Background */
+.stApp {
+    background: linear-gradient(
+        120deg,
+        #080b20,
+        #10163c,
+        #171b50
+    );
+    color: white;
+}
+
+/* Main Container */
+.block-container {
+    padding-top: 2rem;
+    max-width: 1200px;
+}
+
+/* Heading */
+h1 {
+    color: #ffffff !important;
+    font-size: 42px !important;
+    font-weight: 700 !important;
+}
+
+/* Paragraph */
+p {
+    color: #c5cbe0;
+}
+
+/* Chat Input */
+.stChatInput textarea {
+    background-color: #151b3b !important;
+    color: white !important;
+}
+
+/* Success Message */
+.stAlert {
+    background-color: #142c39;
+    color: white;
+    border-radius: 12px;
+}
+
+/* Buttons */
+.stButton button {
+    background: linear-gradient(
+        90deg,
+        #7148ff,
+        #258bff
+    );
+    color: white;
+    border: none;
+    border-radius: 10px;
+}
+
+/* Chat Message */
+[data-testid="stChatMessage"] {
+    background-color: #141a38;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# Application Header
+st.markdown("""
+<div style="padding:20px 0px 30px 0px;">
+
+    <h1>✚ MediCare</h1>
+
+    <h2 style="color:white; font-size:35px;">
+        Your Personal AI Health Assistant
+    </h2>
+
+    <p style="font-size:17px;">
+        Get reliable hospital information,
+        understand your health reports and
+        receive AI-powered assistance.
+    </p>
+
+</div>
+""", unsafe_allow_html=True)
+
 
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
